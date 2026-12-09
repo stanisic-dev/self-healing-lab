@@ -46,6 +46,7 @@ class Runbook:
     explain: str = ""
     follow_up: tuple[str, ...] = ()
     targets: tuple[str, ...] = ()  # empty = any target
+    settle_s: float = 0.0  # after a verified fix, give the system this long before reopening
 
     def matches(self, code: str, target: str) -> bool:
         return code in self.match and (not self.targets or target in self.targets)
@@ -100,6 +101,7 @@ def parse(doc: dict[str, Any], known_actions: Iterable[str]) -> Runbook:
         explain=str(doc.get("explain", "")).strip(),
         follow_up=tuple(str(x) for x in doc.get("follow_up", [])),
         targets=tuple(str(x) for x in doc.get("targets", [])),
+        settle_s=float(doc.get("settle_s", 0)),
     )
 
 

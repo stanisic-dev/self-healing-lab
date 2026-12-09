@@ -206,3 +206,17 @@ def test_generic_symptom_waits_for_a_specific_cause(lab: Lab) -> None:
     lab.tick(blocked)
     lab.tick(blocked)
     assert list(lab.engine.open) == ["db_blocked:postgres"]
+
+
+def test_draining_backlog_settles_instead_of_reopening(lab: Lab) -> None:
+    depth = {"d": 3000}
+
+    def world(t: float):
+        if lab.platform.replicas("worker") > 1:
+            depth["d"] = max(0, depth["d"] - 60)
+        return healthy(t, queue_depth=depth["d"])
+
+    lab.run(world, 80)
+    assert len(lab.engine.closed) == 1
+    assert lab.engine.closed[0].state is State.RESOLVED
+    assert lab.platform.replicas("worker") == 2

@@ -47,6 +47,8 @@ class Engine:
     # finding must not open a fresh incident (and a fresh page) every tick. Released once
     # the finding clears.
     held: dict[str, str] = field(default_factory=dict)
+    # Keys that were just fixed and are settling (a draining queue is still deep for a while).
+    settling: dict[str, float] = field(default_factory=dict)
     _seq: int = 0
 
     # ------------------------------------------------------------------ public
@@ -90,6 +92,9 @@ class Engine:
                 del self.open[inc.key]
                 if inc.state is not State.RESOLVED and inc.key in present:
                     self.held[inc.key] = inc.id
+                rb = self.library.by_name.get(inc.runbook or "")
+                if inc.state is State.RESOLVED and rb is not None and rb.settle_s:
+                    self.settling[inc.key] = now + rb.settle_s
                 self.closed.append(inc)
                 for hook in self.on_close:
                     hook(inc)

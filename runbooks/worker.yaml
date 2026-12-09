@@ -30,6 +30,7 @@
   verify: { condition: queue_draining, slo: true, within_s: 60, stable_s: 6 }
   max_attempts: 2
   backoff_s: [0, 20]
+  settle_s: 90
   explain: >
     The queue is deeper than the threshold and the worker is healthy, so it is a capacity
     problem. One more replica at a time, never more than three.

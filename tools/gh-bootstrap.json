@@ -1,0 +1,339 @@
+{
+  "repo": "stanisic-dev/self-healing-lab",
+  "labels": [
+    {
+      "name": "type:feature",
+      "color": "21d4fd",
+      "description": "New capability"
+    },
+    {
+      "name": "type:bug",
+      "color": "ff5d73",
+      "description": "Something does the wrong thing"
+    },
+    {
+      "name": "type:test",
+      "color": "2ee6a6",
+      "description": "Tests"
+    },
+    {
+      "name": "type:docs",
+      "color": "8a5cff",
+      "description": "Documentation"
+    },
+    {
+      "name": "type:chore",
+      "color": "8aa0b8",
+      "description": "Tooling, CI"
+    },
+    {
+      "name": "area:app",
+      "color": "0e2138",
+      "description": "app"
+    },
+    {
+      "name": "area:operator",
+      "color": "0e2138",
+      "description": "operator"
+    },
+    {
+      "name": "area:runbooks",
+      "color": "0e2138",
+      "description": "runbooks"
+    },
+    {
+      "name": "area:chaos",
+      "color": "0e2138",
+      "description": "chaos"
+    },
+    {
+      "name": "area:stack",
+      "color": "0e2138",
+      "description": "stack"
+    },
+    {
+      "name": "area:observability",
+      "color": "0e2138",
+      "description": "observability"
+    },
+    {
+      "name": "area:docs",
+      "color": "0e2138",
+      "description": "docs"
+    },
+    {
+      "name": "area:site",
+      "color": "0e2138",
+      "description": "site"
+    },
+    {
+      "name": "area:ci",
+      "color": "0e2138",
+      "description": "ci"
+    }
+  ],
+  "milestones": [
+    {
+      "title": "M1 \u00b7 App that breaks",
+      "description": "Release: v0.1.0",
+      "state": "closed"
+    },
+    {
+      "title": "M2 \u00b7 Operator core",
+      "description": "Release: v0.2.0",
+      "state": "closed"
+    },
+    {
+      "title": "M3 \u00b7 Chaos and observability",
+      "description": "Release: v0.3.0",
+      "state": "closed"
+    },
+    {
+      "title": "M4 \u00b7 Tested",
+      "description": "Release: v0.4.0, v0.5.0",
+      "state": "closed"
+    },
+    {
+      "title": "M5 \u00b7 Show it",
+      "description": "Release: v0.9.0, v1.0.0",
+      "state": "closed"
+    },
+    {
+      "title": "M6 \u00b7 Next",
+      "description": "Release: open",
+      "state": "closed"
+    }
+  ],
+  "issues": [
+    {
+      "title": "Order API with readiness, metrics and release config",
+      "milestone": "M1 \u00b7 App that breaks",
+      "labels": [
+        "area:app",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M1 \u00b7 App that breaks."
+    },
+    {
+      "title": "Queue worker with scratch artefacts",
+      "milestone": "M1 \u00b7 App that breaks",
+      "labels": [
+        "area:app",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M1 \u00b7 App that breaks."
+    },
+    {
+      "title": "Static shop page with live status",
+      "milestone": "M1 \u00b7 App that breaks",
+      "labels": [
+        "area:app",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M1 \u00b7 App that breaks."
+    },
+    {
+      "title": "Incident state machine with a transition table",
+      "milestone": "M2 \u00b7 Operator core",
+      "labels": [
+        "area:operator",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M2 \u00b7 Operator core."
+    },
+    {
+      "title": "Detection with cause-over-symptom correlation",
+      "milestone": "M2 \u00b7 Operator core",
+      "labels": [
+        "area:operator",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M2 \u00b7 Operator core."
+    },
+    {
+      "title": "Runbook loader with validation",
+      "milestone": "M2 \u00b7 Operator core",
+      "labels": [
+        "area:runbooks",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M2 \u00b7 Operator core."
+    },
+    {
+      "title": "Guard: limits, protected volumes, path allow-list, dry-run, audit",
+      "milestone": "M2 \u00b7 Operator core",
+      "labels": [
+        "area:operator",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M2 \u00b7 Operator core."
+    },
+    {
+      "title": "Postmortems in JSON and markdown",
+      "milestone": "M2 \u00b7 Operator core",
+      "labels": [
+        "area:operator",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M2 \u00b7 Operator core."
+    },
+    {
+      "title": "Seven faults behind a CLI and an HTTP endpoint",
+      "milestone": "M3 \u00b7 Chaos and observability",
+      "labels": [
+        "area:chaos",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M3 \u00b7 Chaos and observability."
+    },
+    {
+      "title": "Compose stack with resource limits",
+      "milestone": "M3 \u00b7 Chaos and observability",
+      "labels": [
+        "area:stack",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M3 \u00b7 Chaos and observability."
+    },
+    {
+      "title": "Prometheus + provisioned Grafana dashboard",
+      "milestone": "M3 \u00b7 Chaos and observability",
+      "labels": [
+        "area:observability",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M3 \u00b7 Chaos and observability."
+    },
+    {
+      "title": "Unit tests on a fake platform and fake clock, coverage gate",
+      "milestone": "M4 \u00b7 Tested",
+      "labels": [
+        "area:operator",
+        "type:test"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M4 \u00b7 Tested."
+    },
+    {
+      "title": "A persisting escalated fault must page once",
+      "milestone": "M4 \u00b7 Tested",
+      "labels": [
+        "area:operator",
+        "type:bug"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M4 \u00b7 Tested."
+    },
+    {
+      "title": "Specific causes must win over the generic not-ready symptom",
+      "milestone": "M4 \u00b7 Tested",
+      "labels": [
+        "area:operator",
+        "type:bug"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M4 \u00b7 Tested."
+    },
+    {
+      "title": "Integration test: real faults, recovery within the SLO",
+      "milestone": "M4 \u00b7 Tested",
+      "labels": [
+        "area:stack",
+        "type:test"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M4 \u00b7 Tested."
+    },
+    {
+      "title": "Recorded chaos session and three sample postmortems",
+      "milestone": "M5 \u00b7 Show it",
+      "labels": [
+        "area:docs",
+        "type:docs"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M5 \u00b7 Show it."
+    },
+    {
+      "title": "Replay page on GitHub Pages with an e2e test",
+      "milestone": "M5 \u00b7 Show it",
+      "labels": [
+        "area:site",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M5 \u00b7 Show it."
+    },
+    {
+      "title": "ADRs, architecture, roadmap",
+      "milestone": "M5 \u00b7 Show it",
+      "labels": [
+        "area:docs",
+        "type:docs"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M5 \u00b7 Show it."
+    },
+    {
+      "title": "Release workflow: tag \u2192 images \u2192 GitHub Release",
+      "milestone": "M5 \u00b7 Show it",
+      "labels": [
+        "area:ci",
+        "type:chore"
+      ],
+      "state": "closed",
+      "body": "Tracked in docs/milestones.md under M5 \u00b7 Show it."
+    },
+    {
+      "title": "Scale-in runbook after the backlog is gone",
+      "milestone": "M6 \u00b7 Next",
+      "labels": [
+        "area:runbooks",
+        "type:feature"
+      ],
+      "state": "open",
+      "body": "Tracked in docs/milestones.md under M6 \u00b7 Next."
+    },
+    {
+      "title": "Loki with incident ids on operator log lines",
+      "milestone": "M6 \u00b7 Next",
+      "labels": [
+        "area:observability",
+        "type:feature"
+      ],
+      "state": "open",
+      "body": "Tracked in docs/milestones.md under M6 \u00b7 Next."
+    },
+    {
+      "title": "Offline replay of a recording through the engine",
+      "milestone": "M6 \u00b7 Next",
+      "labels": [
+        "area:operator",
+        "type:feature"
+      ],
+      "state": "open",
+      "body": "Tracked in docs/milestones.md under M6 \u00b7 Next."
+    },
+    {
+      "title": "Read replica with an approval-gated promotion runbook",
+      "milestone": "M6 \u00b7 Next",
+      "labels": [
+        "area:runbooks",
+        "type:feature"
+      ],
+      "state": "open",
+      "body": "Tracked in docs/milestones.md under M6 \u00b7 Next."
+    }
+  ]
+}

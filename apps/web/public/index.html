@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>self-healing-lab · shop</title>
+<style>
+  :root{--bg:#02050b;--panel:#0e2138;--t:#e6eef8;--t2:#8aa0b8;--brd:#1d3550;--ok:#2ee6a6;--bad:#ff5d73;--warn:#ffc857;--a:#21d4fd;--b:#8a5cff}
+  [data-theme=light]{--bg:#f4f7fb;--panel:#fff;--t:#0b1a2b;--t2:#4f647a;--brd:#d7e1ec}
+  *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--t)}
+  main{max-width:880px;margin:0 auto;padding:24px 16px}
+  header{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+  h1{font-size:20px;margin:0;display:flex;gap:10px;align-items:center}
+  .card{background:var(--panel);border:1px solid var(--brd);border-radius:14px;padding:16px;margin-top:16px}
+  .lights{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .light{display:flex;gap:8px;align-items:center;white-space:nowrap}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--t2)}
+  .dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)}.dot.bad{background:var(--bad);box-shadow:0 0 10px var(--bad)}
+  button{font:inherit;border:0;border-radius:10px;padding:10px 16px;color:#fff;background:linear-gradient(90deg,var(--a),var(--b));cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+  button.ghost{background:transparent;color:var(--t);border:1px solid var(--brd)}
+  ul{padding-left:18px;margin:8px 0}li{color:var(--t2)}
+  .toast{position:fixed;right:16px;bottom:16px;background:var(--panel);border:1px solid var(--brd);border-radius:10px;padding:10px 14px;opacity:0;transition:opacity .2s}
+  .toast.show{opacity:1}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18l-2 12H5L3 7z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg>Demo shop</h1>
+    <button class="ghost" id="theme" aria-label="Toggle theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Theme</button>
+  </header>
+  <section class="card">
+    <div class="lights" id="lights"></div>
+  </section>
+  <section class="card">
+    <button id="order"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Place an order</button>
+    <p id="last" style="color:var(--t2)"></p>
+  </section>
+  <section class="card">
+    <strong>Operator incidents</strong>
+    <ul id="incidents"><li>none yet</li></ul>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
+$('#theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'};
+$('#order').onclick=async()=>{try{const r=await fetch('/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:'{"item":"widget"}'});const j=await r.json();$('#last').textContent=r.ok?`Order #${j.id} queued`:`Order failed: ${j.detail}`}catch(e){toast('API unreachable')}};
+async function poll(){
+  let ready={};try{const r=await fetch('/api/readyz');ready=await r.json()}catch{}
+  let op={};try{op=await (await fetch('/operator/status')).json()}catch{}
+  const items=[['API',ready.ready],['Database',ready.db==='ok'],['Queue',ready.redis==='ok'],['Operator',!!op.running]];
+  $('#lights').innerHTML=items.map(([n,ok])=>`<div class="light"><span class="dot ${ok?'ok':'bad'}"></span>${n}</div>`).join('');
+  const inc=(op.incidents||[]).slice(-6).reverse();
+  if(inc.length)$('#incidents').innerHTML=inc.map(i=>`<li>${i.id} · ${i.diagnosis} · <b>${i.state}</b></li>`).join('');
+}
+poll();setInterval(poll,2000);
+</script>
+</body>
+</html>

@@ -57,7 +57,10 @@ class Guard:
         return frozenset(
             svc
             for svc, vols in self.volumes.items()
-            if any(_vol_name(v) in self.config.protected_volumes for v in vols)
+            if any(
+                v in self.config.protected_volumes or _vol_name(v) in self.config.protected_volumes
+                for v in vols
+            )
         )
 
     def actions_last_hour(self, now: float) -> int:

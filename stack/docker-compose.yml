@@ -1,0 +1,153 @@
+# self-healing-lab: an app that breaks, an observability stack that watches it, and an
+# operator that heals it. App containers use `restart: "no"` on purpose: Docker's restart
+# policy would hide the faults; healing is the operator's job.
+name: shl
+
+x-app-env: &app-env
+  DB_USER: app
+  DB_PASSWORD: app
+  DATABASE_URL: postgresql://app:app@postgres:5432/app
+  REDIS_HOST: redis
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 256m
+    restart: "no"
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    mem_limit: 64m
+    restart: "no"
+
+  api:
+    build: ../apps/api
+    image: shl-api:1.0.0
+    environment:
+      <<: *app-env
+      CHAOS_TOKEN: ${SHL_CHAOS_TOKEN:-lab-only-token}
+    volumes:
+      - releases:/releases:ro
+    ports:
+      - "127.0.0.1:${SHL_API_PORT:-8000}:8000"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      operator: { condition: service_started }
+    mem_limit: 256m
+    cpus: 1.0
+    restart: "no"
+
+  worker:
+    build: ../apps/worker
+    image: shl-worker:1.0.0
+    environment:
+      <<: *app-env
+      WORK_MS: "40"
+    tmpfs:
+      - /scratch:size=64m,uid=10001,gid=10001,mode=0755
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    mem_limit: 128m
+    cpus: 0.5
+    restart: "no"
+
+  web:
+    build: ../apps/web
+    image: shl-web:1.0.0
+    ports:
+      - "127.0.0.1:${SHL_WEB_PORT:-8080}:8080"
+    depends_on: [api]
+    mem_limit: 32m
+    restart: "no"
+
+  operator:
+    build: ../operator
+    image: shl-operator:1.0.0
+    environment:
+      SHL_PROJECT: shl
+      SHL_DRY_RUN: ${SHL_DRY_RUN:-false}
+      SHL_INTERVAL_S: "2"
+      SHL_MAX_ACTIONS_PER_HOUR: ${SHL_MAX_ACTIONS_PER_HOUR:-20}
+      SHL_RECORDINGS: /reports/recordings
+      SHL_WEBHOOK_URL: ${SHL_WEBHOOK_URL:-}
+      SHL_LLM_API_KEY: ${SHL_LLM_API_KEY:-}
+      SHL_LLM_BASE_URL: ${SHL_LLM_BASE_URL:-}
+      SHL_LLM_MODEL: ${SHL_LLM_MODEL:-}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ../runbooks:/runbooks:ro
+      - releases:/releases
+      - reports:/reports
+    ports:
+      - "127.0.0.1:${SHL_OPERATOR_PORT:-9200}:9200"
+    depends_on:
+      postgres: { condition: service_healthy }
+    mem_limit: 128m
+    restart: unless-stopped
+
+  chaos:
+    build: ../chaos
+    image: shl-chaos:1.0.0
+    environment:
+      SHL_PROJECT: shl
+      CHAOS_TOKEN: ${SHL_CHAOS_TOKEN:-lab-only-token}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - releases:/releases
+    ports:
+      - "127.0.0.1:${SHL_CHAOS_PORT:-8090}:8090"
+    mem_limit: 96m
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=1d
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:${SHL_PROMETHEUS_PORT:-9090}:9090"
+    mem_limit: 256m
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/self-healing-lab.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:${SHL_GRAFANA_PORT:-3000}:3000"
+    depends_on: [prometheus]
+    mem_limit: 256m
+    restart: unless-stopped
+
+volumes:
+  pgdata: {}     # protected: the operator never acts on a service that mounts it
+  releases: {}   # release configs, written by deploys and rollbacks
+  reports: {}    # postmortems, audit log and the session recording

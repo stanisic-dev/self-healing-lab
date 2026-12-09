@@ -66,9 +66,19 @@ jobs:
       - run: npx --prefix site/e2e playwright install --with-deps chromium
       - run: npm test --prefix site/e2e
 
-  pages:
+  pages-build:
     if: github.ref == 'refs/heads/main'
     needs: [checks, replay-page]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  pages:
+    if: github.ref == 'refs/heads/main'
+    needs: pages-build
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -77,9 +87,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: site
       - id: deploy
         uses: actions/deploy-pages@v4

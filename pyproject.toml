@@ -1,0 +1,31 @@
+# Workspace root. Each package (operator, chaos, apps/api, apps/worker) has its own
+# pyproject.toml; this file holds the shared tool configuration.
+[project]
+name = "self-healing-lab"
+version = "1.0.0"
+description = "A runnable SRE lab: services break, an operator heals them."
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Stanišić (stanisic-dev)" }]
+
+[tool.uv.workspace]
+members = ["operator", "chaos", "apps/api", "apps/worker"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["site", "docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+files = ["operator/src", "chaos/src"]
+
+[tool.pytest.ini_options]
+testpaths = ["operator/tests", "chaos/tests"]
+markers = ["integration: needs Docker and the full compose stack"]

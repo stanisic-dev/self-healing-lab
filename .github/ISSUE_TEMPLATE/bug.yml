@@ -1,0 +1,20 @@
+name: Bug report
+description: The operator did the wrong thing, or the lab does not start
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The fault you injected, what the operator did, what you expected.
+    validations: { required: true }
+  - type: textarea
+    id: postmortem
+    attributes:
+      label: Postmortem / status
+      description: Paste the generated postmortem or `curl localhost:9200/status`.
+      render: markdown
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit

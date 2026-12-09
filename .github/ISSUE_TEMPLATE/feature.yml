@@ -1,0 +1,18 @@
+name: Feature request
+description: A new fault, runbook, action or view
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The failure you want covered
+    validations: { required: true }
+  - type: textarea
+    id: remedy
+    attributes:
+      label: The safe remedy, and how to verify it
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [operator, runbooks, chaos, stack, dashboards, docs]

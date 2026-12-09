@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    name: lint · types · unit (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: make install PY=python
+      - run: make lint
+      - run: make typecheck
+      - run: make cov
+      - run: .venv/bin/shl-operator check-runbooks runbooks
+      - run: .venv/bin/python tools/make_dashboard.py && git diff --exit-code dashboards/
+
+  integration:
+    name: compose stack · chaos · recovery within SLO
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest httpx
+      - run: pytest -q -m integration tests/integration
+      - name: Postmortems from this run
+        if: always()
+        run: |
+          docker compose -p shl -f stack/docker-compose.yml up -d operator 2>/dev/null || true
+          mkdir -p ci-reports
+          docker cp "$(docker compose -p shl -f stack/docker-compose.yml ps -q operator)":/reports/. ci-reports/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-reports
+          path: ci-reports
+      - name: Tear down
+        if: always()
+        run: docker compose -p shl -f stack/docker-compose.yml down -v --remove-orphans
+
+  replay-page:
+    name: replay page (e2e)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix site/e2e
+      - run: npx --prefix site/e2e playwright install --with-deps chromium
+      - run: npm test --prefix site/e2e
+
+  pages:
+    if: github.ref == 'refs/heads/main'
+    needs: [checks, replay-page]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

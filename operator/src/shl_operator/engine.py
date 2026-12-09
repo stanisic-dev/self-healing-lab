@@ -71,7 +71,12 @@ class Engine:
             n, first = self._pending.get(f.key, (0, now))
             self._pending[f.key] = (n + 1, first)
             need = self.config.confirm_ticks_by_code.get(f.code, self.config.confirm_ticks)
-            if n + 1 >= need and f.key not in self.open and f.key not in self.held:
+            if (
+                n + 1 >= need
+                and f.key not in self.open
+                and f.key not in self.held
+                and self.settling.get(f.key, 0.0) <= now
+            ):
                 owner = self._owner_for(f)
                 if owner is not None:
                     if f.key not in owner.related:

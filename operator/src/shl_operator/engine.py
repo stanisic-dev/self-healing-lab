@@ -21,6 +21,9 @@ from .state import State
 @dataclass
 class EngineConfig:
     confirm_ticks: int = 2
+    # Generic symptoms wait one tick longer so a specific cause (a lock that is only a second
+    # old, a release that was just deployed) gets the chance to show up first.
+    confirm_ticks_by_code: dict[str, int] = field(default_factory=lambda: {"api_not_ready": 3})
     good_release_after_s: float = 15.0
     id_prefix: str = "INC"
 
@@ -65,11 +68,8 @@ class Engine:
         for f in findings:
             n, first = self._pending.get(f.key, (0, now))
             self._pending[f.key] = (n + 1, first)
-            if (
-                n + 1 >= self.config.confirm_ticks
-                and f.key not in self.open
-                and f.key not in self.held
-            ):
+            need = self.config.confirm_ticks_by_code.get(f.code, self.config.confirm_ticks)
+            if n + 1 >= need and f.key not in self.open and f.key not in self.held:
                 owner = self._owner_for(f)
                 if owner is not None:
                     if f.key not in owner.related:

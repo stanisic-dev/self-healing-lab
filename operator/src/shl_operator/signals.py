@@ -100,7 +100,7 @@ class Collector:
         return snap
 
 
-def pg_blockers(dsn: str, min_age_s: float = 5.0) -> Callable[[], list[dict[str, Any]]]:
+def pg_blockers(dsn: str, min_age_s: float = 1.0) -> Callable[[], list[dict[str, Any]]]:
     import psycopg
 
     def read() -> list[dict[str, Any]]:

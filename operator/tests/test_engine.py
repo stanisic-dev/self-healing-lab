@@ -194,3 +194,15 @@ def test_escalated_key_is_held_until_it_clears(lab: Lab) -> None:
     assert not lab.engine.held
     lab.run(lambda t: down(healthy(t, ready_code=503), "postgres"), 10)
     assert len(lab.engine.closed) == 2
+
+
+def test_generic_symptom_waits_for_a_specific_cause(lab: Lab) -> None:
+    slow = {"db": "timeout", "redis": "ok"}
+    lab.tick(healthy(0, ready_code=503, ready=slow))
+    lab.tick(healthy(0, ready_code=503, ready=slow))
+    assert not lab.engine.open  # api_not_ready needs a third tick
+    blocked = healthy(0, ready_code=503, ready=slow)
+    blocked.db_blockers = [{"pid": 9, "app": "x", "age_s": 6.0}]
+    lab.tick(blocked)
+    lab.tick(blocked)
+    assert list(lab.engine.open) == ["db_blocked:postgres"]

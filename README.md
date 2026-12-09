@@ -21,6 +21,8 @@ https://github.com/stanisic-dev/self-healing-lab/raw/main/docs/media/hero.mp4
 
 ![Replay page](docs/media/replay.png)
 
+<p><img src="docs/media/replay-light.png" width="68%" alt="Replay page, light theme"> <img src="docs/media/replay-phone.png" width="28%" alt="Replay page on a phone"></p>
+
 ## Where it comes from
 
 I run my own infrastructure with an ops assistant I wrote, OMNIX. One of its jobs is the night

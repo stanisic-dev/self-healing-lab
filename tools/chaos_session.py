@@ -52,6 +52,14 @@ def healthy(http: httpx.Client) -> bool:
     return snap.get("ready_code") == 200 and not st["findings"] and not busy
 
 
+def incident_since(http: httpx.Client, t0: float) -> bool:
+    try:
+        st = http.get(f"{OPERATOR}/status").json()
+    except httpx.HTTPError:
+        return False
+    return any(i["first_seen_at"] >= t0 - 1 for i in st["incidents"])
+
+
 def wait(pred, timeout: float) -> bool:
     end = time.monotonic() + timeout
     while time.monotonic() < end:
@@ -84,6 +92,7 @@ def main() -> int:
     log: list[dict[str, object]] = [{"t": time.time(), "kind": "session_start"}]
     time.sleep(args.gap)
     for fault, params, story in PLAN:
+        t0 = time.time()
         r = http.post(f"{CHAOS}/faults/{fault}", params=params).json()
         print(f"{time.strftime('%H:%M:%S')} injected {fault}: {r.get('detail')}", flush=True)
         log.append({"t": time.time(), "kind": "fault", "fault": fault, "story": story, **r})
@@ -92,7 +101,9 @@ def main() -> int:
             subprocess.run([*COMPOSE, "start", "postgres"], check=True, capture_output=True)
             log.append({"t": time.time(), "kind": "human", "detail": "started postgres by hand"})
             print(f"{time.strftime('%H:%M:%S')} human: started postgres", flush=True)
-        ok = wait(lambda: healthy(http), 240)
+        # first let the fault show up, then wait for the operator to deal with it
+        seen = wait(lambda: incident_since(http, t0), 60)  # noqa: B023
+        ok = seen and wait(lambda: healthy(http), 240)
         log.append({"t": time.time(), "kind": "healthy" if ok else "timeout", "fault": fault})
         time.sleep(args.gap)
     stop.set()

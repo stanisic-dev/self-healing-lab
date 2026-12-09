@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shl-operator"
+version = "1.0.0"
+description = "Detect, diagnose, fix, verify and report incidents in the self-healing-lab stack"
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6", "httpx>=0.27", "prometheus-client>=0.20"]
+
+[project.optional-dependencies]
+docker = ["docker>=7", "psycopg[binary]>=3.1"]
+
+[project.scripts]
+shl-operator = "shl_operator.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 
 from conftest import ROOT, Lab, down, healthy
-
 from shl_operator import report
 from shl_operator.actions import REGISTRY
 from shl_operator.runbooks import Library
@@ -22,8 +21,14 @@ def test_markdown_postmortem_sections(lab: Lab) -> None:
     inc = resolved(lab)
     lib = Library.load_dir(ROOT / "runbooks", REGISTRY)
     md = report.markdown(inc, lib)
-    for section in ("## Summary", "## Timeline", "## Actions", "## Verification", "## Diagnosis",
-                    "## Follow-ups"):
+    for section in (
+        "## Summary",
+        "## Timeline",
+        "## Actions",
+        "## Verification",
+        "## Diagnosis",
+        "## Follow-ups",
+    ):
         assert section in md
     assert "**resolved**" in md and "restart_container" in md
     assert "worst 1500.0 ms" in md

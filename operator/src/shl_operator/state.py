@@ -14,10 +14,10 @@ cannot be reopened by a late event.
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class State(str, Enum):
+class State(StrEnum):
     DETECTED = "detected"
     DIAGNOSED = "diagnosed"
     MITIGATING = "mitigating"

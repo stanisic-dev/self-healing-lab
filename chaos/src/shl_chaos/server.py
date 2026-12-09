@@ -1,8 +1,8 @@
 """The chaos HTTP endpoint (inside the stack) and its Docker/Postgres/Redis backend.
 
-    POST /faults/<name>?target=..&n=..    inject
-    POST /reset                           release held locks
-    GET  /faults                          list faults and what was injected
+POST /faults/<name>?target=..&n=..    inject
+POST /reset                           release held locks
+GET  /faults                          list faults and what was injected
 """
 
 from __future__ import annotations

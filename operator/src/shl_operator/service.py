@@ -119,7 +119,9 @@ class Operator:
         self.releases.seed(INITIAL_RELEASE)
         self.library = Library.load_dir(settings.runbooks, REGISTRY)
         guard = Guard(
-            GuardConfig(dry_run=settings.dry_run, max_actions_per_hour=settings.max_actions_per_hour),
+            GuardConfig(
+                dry_run=settings.dry_run, max_actions_per_hour=settings.max_actions_per_hour
+            ),
             audit_path=settings.audit,
         )
         self.engine = Engine(

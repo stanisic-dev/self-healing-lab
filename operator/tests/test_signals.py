@@ -1,6 +1,5 @@
 import httpx
 from conftest import healthy
-
 from shl_operator.models import ContainerInfo
 from shl_operator.platform import FakePlatform, ReleaseStore
 from shl_operator.signals import Collector, parse_metrics
@@ -28,7 +27,10 @@ def collector(tmp_path, handler, containers=None) -> Collector:
     rel.seed({"tag": "1.0.0"})
     plat = FakePlatform(containers or healthy(0).containers)
     return Collector(
-        plat, rel, "http://api:8000/", "http://worker:9101/metrics",
+        plat,
+        rel,
+        "http://api:8000/",
+        "http://worker:9101/metrics",
         blockers=lambda: [{"pid": 7, "app": "x", "age_s": 9.0}],
         client=httpx.Client(transport=httpx.MockTransport(handler)),
     )

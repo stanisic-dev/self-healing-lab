@@ -1,11 +1,12 @@
-import pytest
+import itertools
 
+import pytest
 from shl_operator.state import ALLOWED, IllegalTransition, State, check
 
 
 def test_happy_path_is_allowed() -> None:
     path = [State.DETECTED, State.DIAGNOSED, State.MITIGATING, State.VERIFYING, State.RESOLVED]
-    for a, b in zip(path, path[1:], strict=False):
+    for a, b in itertools.pairwise(path):
         check(a, b)
 
 

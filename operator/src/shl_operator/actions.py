@@ -81,7 +81,9 @@ class RollbackRelease(Action):
         bad = ctx.releases.current_tag()
         tag = ctx.releases.rollback()
         ctx.platform.restart(self.service(ctx, params))
-        return Result(True, f"rolled back {bad} -> {tag} and restarted", data={"from": bad, "to": tag})
+        return Result(
+            True, f"rolled back {bad} -> {tag} and restarted", data={"from": bad, "to": tag}
+        )
 
 
 class ClearTemp(Action):
@@ -119,8 +121,10 @@ class RotateLog(Action):
     def run(self, ctx: Context, params: dict[str, Any]) -> Result:
         path = shlex.quote(self._path(params))
         keep = int(params.get("keep_kb", 64)) * 1024
-        script = f"tail -c {keep} {path} > {path}.1 2>/dev/null; mv -f {path}.1 {path} || : > {path}"
-        code, out = ctx.platform.exec(self.service(ctx, params), ["sh", "-c", script])
+        script = (
+            f"tail -c {keep} {path} > {path}.1 2>/dev/null; mv -f {path}.1 {path} || : > {path}"
+        )
+        code, _out = ctx.platform.exec(self.service(ctx, params), ["sh", "-c", script])
         return Result(code == 0, f"rotated {self._path(params)}, kept last {keep // 1024} KB")
 
 

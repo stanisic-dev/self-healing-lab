@@ -1,7 +1,7 @@
+import itertools
 from pathlib import Path
 
 from conftest import Lab, down, healthy
-
 from shl_operator.state import State
 
 
@@ -52,7 +52,7 @@ def test_retries_with_backoff_then_escalates(lab: Lab) -> None:
     assert inc.state is State.ESCALATED
     restarts = [a for a in inc.actions if a["action"] == "restart_container"]
     assert len(restarts) == 3
-    gaps = [b["t"] - a["t"] for a, b in zip(restarts, restarts[1:], strict=False)]
+    gaps = [b["t"] - a["t"] for a, b in itertools.pairwise(restarts)]
     assert gaps[1] > gaps[0]  # back-off grows
     assert lab.notifier.events()[-1] == "escalated"
 
@@ -132,8 +132,9 @@ def test_fallback_runbook_after_exhaustion(lab: Lab) -> None:
     def world(t: float):
         if lab.releases.current_tag() == "0.9.0":
             return healthy(t, release_tag="0.9.0", good_releases=["0.9.0", "1.0.0"])
-        return healthy(t, ready_code=503, ready={"db": "ok", "redis": "ok"},
-                       good_releases=["0.9.0", "1.0.0"])
+        return healthy(
+            t, ready_code=503, ready={"db": "ok", "redis": "ok"}, good_releases=["0.9.0", "1.0.0"]
+        )
 
     lab.run(world, 200)
     inc = only(lab)

@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pytest
 from conftest import down, healthy
-
 from shl_operator.actions import REGISTRY, Context
 from shl_operator.models import Finding
 from shl_operator.platform import FakePlatform, ReleaseStore

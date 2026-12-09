@@ -42,7 +42,9 @@ def summarise(inc: Incident, client: httpx.Client | None = None) -> str | None:
     }
     c = client or httpx.Client(timeout=20)
     try:
-        r = c.post(f"{base}/chat/completions", json=body, headers={"authorization": f"Bearer {key}"})
+        r = c.post(
+            f"{base}/chat/completions", json=body, headers={"authorization": f"Bearer {key}"}
+        )
         r.raise_for_status()
         return str(r.json()["choices"][0]["message"]["content"]).strip()
     except (httpx.HTTPError, KeyError, IndexError, ValueError):

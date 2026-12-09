@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pytest
 from conftest import ROOT
-
 from shl_operator.actions import REGISTRY
 from shl_operator.runbooks import Library, RunbookError, parse
 

@@ -3,7 +3,6 @@ import json
 
 import httpx
 from conftest import Lab, down, healthy
-
 from shl_operator import llm
 from shl_operator.notify import MemoryNotifier, MultiNotifier, StdoutNotifier, WebhookNotifier
 
@@ -21,7 +20,9 @@ def test_webhook_posts_and_survives_errors() -> None:
         seen.append(json.loads(req.content))
         return httpx.Response(200 if len(seen) == 1 else 500)
 
-    hook = WebhookNotifier("http://hook.test/x", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    hook = WebhookNotifier(
+        "http://hook.test/x", client=httpx.Client(transport=httpx.MockTransport(handler))
+    )
     hook.send("detected", None, "a")
     hook.send("resolved", None, "b")
     assert [s["event"] for s in seen] == ["detected", "resolved"]

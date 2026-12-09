@@ -1,5 +1,4 @@
 from conftest import down, healthy
-
 from shl_operator.detect import Thresholds, detect
 
 DATA = frozenset({"postgres"})

@@ -126,7 +126,7 @@ class Library:
     @classmethod
     def load_dir(cls, path: Path, known_actions: Iterable[str]) -> Library:
         known = list(known_actions)
-        books = []
+        books: list[Runbook] = []
         for file in sorted(path.glob("*.y*ml")):
             data = yaml.safe_load(file.read_text())
             docs = data if isinstance(data, list) else [data]

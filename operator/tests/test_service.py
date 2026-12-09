@@ -3,7 +3,6 @@ from pathlib import Path
 
 import httpx
 from conftest import ROOT, down, healthy
-
 from shl_operator.__main__ import main
 from shl_operator.notify import MemoryNotifier
 from shl_operator.platform import FakePlatform
@@ -23,10 +22,20 @@ class FakeCollector:
 
 def settings(tmp: Path, dry: bool = False) -> Settings:
     return Settings(
-        runbooks=ROOT / "runbooks", reports=tmp / "reports", releases=tmp / "rel",
-        recordings=tmp / "rec", audit=tmp / "reports" / "audit.jsonl", api_url="http://api",
-        worker_metrics_url="http://w", dsn="postgresql://x", project="shl", interval_s=0.01,
-        dry_run=dry, max_actions_per_hour=20, webhook=None, port=0,
+        runbooks=ROOT / "runbooks",
+        reports=tmp / "reports",
+        releases=tmp / "rel",
+        recordings=tmp / "rec",
+        audit=tmp / "reports" / "audit.jsonl",
+        api_url="http://api",
+        worker_metrics_url="http://w",
+        dsn="postgresql://x",
+        project="shl",
+        interval_s=0.01,
+        dry_run=dry,
+        max_actions_per_hour=20,
+        webhook=None,
+        port=0,
     )
 
 

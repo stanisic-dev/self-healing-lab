@@ -3,7 +3,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from shl_operator.actions import REGISTRY
 from shl_operator.detect import Thresholds
 from shl_operator.engine import Engine, EngineConfig
@@ -19,7 +18,9 @@ SERVICES = ("api", "worker", "web", "redis", "postgres")
 
 def healthy(t: float, **overrides: object) -> Snapshot:
     containers = {
-        s: ContainerInfo(s, f"shl-{s}-1", "running", volumes=("shl_pgdata",) if s == "postgres" else ())
+        s: ContainerInfo(
+            s, f"shl-{s}-1", "running", volumes=("shl_pgdata",) if s == "postgres" else ()
+        )
         for s in SERVICES
     }
     snap = Snapshot(

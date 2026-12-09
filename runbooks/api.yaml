@@ -1,0 +1,43 @@
+- name: memory-leak
+  description: API memory keeps growing. Restart it before the kernel OOM-kills it mid-request.
+  match: memory_high
+  steps:
+    - action: restart_container
+      service: api
+  verify: { condition: cleared, slo: true, within_s: 40, stable_s: 6 }
+  max_attempts: 2
+  backoff_s: [0, 30]
+  explain: >
+    Resident memory is above the threshold and rising. A restart returns the memory and buys
+    time; it does not fix the leak.
+  follow_up:
+    - Take a heap profile on the next occurrence and find the allocation that never frees.
+
+- name: bad-release
+  description: The active release never became ready. Roll back to the last good one.
+  match: bad_release
+  steps:
+    - action: rollback_release
+  verify: { condition: cleared, slo: true, within_s: 45, stable_s: 8 }
+  max_attempts: 2
+  backoff_s: [0, 15]
+  explain: >
+    The API is running but not ready, and its release has never passed readiness. The last
+    release that did is known, so rolling back is a small, reversible step.
+  follow_up:
+    - Diff the bad release config against the last good one.
+    - Add a pre-deploy readiness check so the bad config never becomes current.
+
+- name: api-not-ready
+  description: The API is up but not ready and no cause is known. Restart, then roll back.
+  match: api_not_ready
+  steps:
+    - action: restart_container
+      service: api
+  verify: { condition: cleared, slo: true, within_s: 40, stable_s: 6 }
+  max_attempts: 2
+  backoff_s: [0, 20]
+  on_failure: bad-release
+  explain: >
+    Readiness fails without a more specific signal. A restart clears stuck connections; if it
+    does not help, the release itself is the next suspect.

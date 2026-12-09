@@ -1,0 +1,17 @@
+- name: db-lock
+  description: A long transaction holds an exclusive table lock. End that session.
+  match: db_blocked
+  steps:
+    - action: terminate_db_blockers
+      min_age_s: 5
+      never_apps: [pg_dump, migration]
+  verify: { condition: cleared, slo: true, within_s: 30, stable_s: 6 }
+  max_attempts: 2
+  backoff_s: [0, 10]
+  explain: >
+    Queries on the table wait behind one session that took an exclusive lock and kept its
+    transaction open. Ending that session rolls back its uncommitted work only; committed
+    data is untouched. Sessions named like migrations or dumps are never ended.
+  follow_up:
+    - Find the code path that opened the long transaction.
+    - Consider lock_timeout and idle_in_transaction_session_timeout on the role.

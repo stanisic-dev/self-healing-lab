@@ -1,0 +1,32 @@
+- name: restart-crashed-container
+  description: A stateless container stopped. Start it again, waiting longer each time.
+  match: container_down
+  targets: [api, worker, web, redis]
+  steps:
+    - action: restart_container
+  verify: { condition: cleared, slo: true, within_s: 40, stable_s: 6 }
+  max_attempts: 3
+  backoff_s: [0, 10, 30]
+  explain: >
+    The container is not running. For a stateless service the cheapest safe move is to
+    start it again. Back-off between attempts keeps a crash loop from hammering whatever it
+    depends on.
+  follow_up:
+    - Read the container's last log lines and exit code to find out why it stopped.
+    - If it was OOM-killed, check the memory trend before raising the limit.
+
+- name: db-primary-down
+  description: The database container is down. Flag it; never restart or fail over automatically.
+  match: data_service_down
+  steps:
+    - action: flag
+      message: The primary database is down. The operator does not act on data services.
+      suggest: docker compose -p shl start postgres   # after checking why it stopped
+  max_attempts: 1
+  explain: >
+    A stopped database might be stopped on purpose (maintenance, a restore in progress) or
+    because its storage is in trouble. Restarting it, or promoting a read replica, can turn a
+    short outage into data loss. The operator reports and steps back.
+  follow_up:
+    - Check the database logs and the volume before starting it.
+    - If a replica exists, decide by hand whether to promote it.

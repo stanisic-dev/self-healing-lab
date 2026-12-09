@@ -84,7 +84,7 @@ def stat(
         "options": {
             "colorMode": "background",
             "graphMode": "area",
-            "textMode": "value_and_name",
+            "textMode": "value",
             "reduceOptions": {"calcs": ["lastNotNull"]},
         },
     }

@@ -29,3 +29,7 @@ files = ["operator/src", "chaos/src"]
 [tool.pytest.ini_options]
 testpaths = ["operator/tests", "chaos/tests"]
 markers = ["integration: needs Docker and the full compose stack"]
+
+[tool.coverage.run]
+# Thin adapters over the Docker API and Postgres; exercised by the integration test.
+omit = ["*/shl_operator/docker_platform.py", "*/shl_chaos/server.py"]

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shl-chaos"
+version = "1.0.0"
+description = "Fault injection for self-healing-lab: a CLI and an HTTP endpoint"
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.27"]
+
+[project.optional-dependencies]
+server = ["docker>=7", "psycopg[binary]>=3.1"]
+
+[project.scripts]
+shl-chaos = "shl_chaos.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

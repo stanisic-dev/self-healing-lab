@@ -11,7 +11,7 @@
     { key: "disk", label: "Scratch used", unit: (v) => (v == null ? "—" : `${Math.round(v * 100)} %`), thr: 0.85, max: 1 },
     { key: "q", label: "Queue depth", unit: (v) => (v == null ? "—" : `${v}`), thr: 400, max: null },
   ];
-  let D, t = 0, playing = false, speed = 8, last = 0, shownPm = null;
+  let D, t = 0, playing = false, speed = 8, last = 0, shownPm = null, picked = false;
 
   const toast = (m) => { const el = $("#toast"); el.textContent = m; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2200); };
 
@@ -80,7 +80,7 @@
 
   function pmTabs() {
     $("#pm-tabs").innerHTML = D.incidents.map((i) => `<button type="button" role="tab" data-id="${esc(i.id)}" class="${i.state === "resolved" ? "ok" : "esc"}">${icon(i.state === "resolved" ? "check" : "alert")}${esc(i.code.replace(/_/g, " "))}</button>`).join("");
-    $("#pm-tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showPm(b.dataset.id); });
+    $("#pm-tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { picked = true; showPm(b.dataset.id); } });
   }
 
   function md(src) {
@@ -137,7 +137,7 @@
       const note = st !== "running" ? st : inc ? inc.code.replace(/_/g, " ") : "healthy";
       return `<div class="light ${cls}"><span class="dot"></span><div><b>${s}</b><small>${esc(note)}</small></div></div>`;
     }).join("") + `<div class="light ${k.code === 200 && (k.ms ?? 9e9) <= 1000 ? "" : "bad"}"><span class="dot"></span><div><b>SLO probe</b><small>${k.code === 200 ? `ready · ${Math.round(k.ms)} ms` : k.code ? `HTTP ${k.code}` : "no answer"}</small></div></div>`
-      + `<div class="light"><span class="dot"></span><div><b>workers</b><small>${k.w} running · release ${esc(k.rel)}</small></div></div>`;
+      + `<div class="light"><span class="dot"></span><div><b>workers</b><small>${k.w} up · v${esc(k.rel)}</small></div></div>`;
     // sparks
     document.querySelectorAll("[data-cur]").forEach((l) => { l.setAttribute("x1", x); l.setAttribute("x2", x); });
     for (const s of SIGNALS) { const el = document.querySelector(`[data-val="${s.key}"]`); if (el) el.textContent = s.unit(k[s.key]); }
@@ -147,9 +147,9 @@
     // feed
     const evs = D.events.filter((e) => e.t <= t && e.kind !== "related").slice(-40).reverse();
     $("#feed").innerHTML = evs.map((e) => { const [c, ic] = EVENT_ICON(e); return `<li class="${c}">${icon(ic)}<span class="t">${fmt(e.t)}</span><span class="m"><span class="tag">${esc(e.inc.split("-").pop())}</span>${esc(e.msg)}</span></li>`; }).join("") || `<li>${icon("clock")}<span class="t">${fmt(t)}</span><span class="m">Waiting for the first fault…</span></li>`;
-    // postmortem follows the latest closed incident while playing
+    // the postmortem follows the latest closed incident until a tab is picked by hand
     const closed = D.incidents.filter((i) => i.end != null && i.end <= t);
-    if (playing && closed.length && shownPm !== closed[closed.length - 1].id) showPm(closed[closed.length - 1].id);
+    if (!picked && closed.length && shownPm !== closed[closed.length - 1].id) showPm(closed[closed.length - 1].id);
   }
 
   function frame(now) {

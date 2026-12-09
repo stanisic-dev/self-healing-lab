@@ -96,7 +96,14 @@ SLO-driven verification, blast-radius limits, reading signals at the source.
 
 | fault | diagnosis | what the operator did in the recording | time to verified recovery |
 |---|---|---|---|
-RECOVERY_TABLE
+| `kill --target worker` | `container_down` | started worker (was exited) | 12 s |
+| `leak` | `memory_high` | restarted api | 14 s |
+| `disk-fill` | `disk_high` | cleared files under /scratch/tmp; rotated /scratch/worker.log, kept last 64 KB | 12 s |
+| `slow-db` | `db_blocked` | ended 1 blocking session(s): [993] | 12 s |
+| `bad-deploy` | `bad_release` | rolled back 1.1.0 -> 1.0.0 and restarted | 16 s |
+| `dep-down --target redis` | `container_down` | started redis (was exited) | 13 s |
+| `load-burst` | `queue_backlog` | scaled worker 1 -> 2 | 37 s |
+| `dep-down --target postgres` | `data_service_down` | The primary database is down. The operator does not act on data services. Suggested: `docker compose -p shl start postgres` | escalated (by design) |
 
 ## Repository layout
 

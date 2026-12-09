@@ -1,0 +1,76 @@
+{
+  "id": "INC-20261209-004",
+  "key": "db_blocked:postgres",
+  "diagnosis": "db_blocked",
+  "target": "postgres",
+  "evidence": "1 session(s) hold an exclusive table lock, oldest 4s",
+  "state": "resolved",
+  "runbook": "db-lock",
+  "runbooks_tried": [
+    "db-lock"
+  ],
+  "attempt": 1,
+  "first_seen_at": 1796819916.392,
+  "opened_at": 1796819918.392,
+  "closed_at": 1796819928.394,
+  "time_to_recover_s": 12.0,
+  "slo_bad_s": 2.0,
+  "worst_probe_ms": 922.5,
+  "related": [],
+  "actions": [
+    {
+      "t": 1796819920.392,
+      "action": "terminate_db_blockers",
+      "service": "postgres",
+      "ok": true,
+      "detail": "ended 1 blocking session(s): [993]"
+    }
+  ],
+  "timeline": [
+    {
+      "t": 1796819916.392,
+      "kind": "detected",
+      "state": "detected",
+      "msg": "db_blocked on postgres: 1 session(s) hold an exclusive table lock, oldest 4s"
+    },
+    {
+      "t": 1796819918.392,
+      "kind": "diagnosis",
+      "state": "detected",
+      "msg": "Queries on the table wait behind one session that took an exclusive lock and kept its transaction open. Ending that session rolls back its uncommitted work only; committed data is untouched. Sessions named like migrations or dumps are never ended."
+    },
+    {
+      "t": 1796819918.392,
+      "kind": "state",
+      "state": "diagnosed",
+      "msg": "diagnosis db_blocked, runbook db-lock"
+    },
+    {
+      "t": 1796819920.392,
+      "kind": "state",
+      "state": "mitigating",
+      "msg": "attempt 1/2 of db-lock"
+    },
+    {
+      "t": 1796819920.392,
+      "kind": "action",
+      "state": "mitigating",
+      "msg": "ended 1 blocking session(s): [993]",
+      "action": "terminate_db_blockers",
+      "ok": true
+    },
+    {
+      "t": 1796819920.392,
+      "kind": "state",
+      "state": "verifying",
+      "msg": "verifying"
+    },
+    {
+      "t": 1796819928.394,
+      "kind": "state",
+      "state": "resolved",
+      "msg": "verified: cleared and SLO held for 6s"
+    }
+  ],
+  "llm_summary": null
+}

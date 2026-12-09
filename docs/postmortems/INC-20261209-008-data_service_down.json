@@ -1,0 +1,70 @@
+{
+  "id": "INC-20261209-008",
+  "key": "data_service_down:postgres",
+  "diagnosis": "data_service_down",
+  "target": "postgres",
+  "evidence": "postgres is exited",
+  "state": "escalated",
+  "runbook": "db-primary-down",
+  "runbooks_tried": [
+    "db-primary-down"
+  ],
+  "attempt": 1,
+  "first_seen_at": 1796820110.926,
+  "opened_at": 1796820112.926,
+  "closed_at": 1796820114.927,
+  "time_to_recover_s": null,
+  "slo_bad_s": 2.0,
+  "worst_probe_ms": 34.2,
+  "related": [],
+  "actions": [
+    {
+      "t": 1796820114.927,
+      "action": "flag",
+      "service": "postgres",
+      "ok": true,
+      "detail": "The primary database is down. The operator does not act on data services. Suggested: `docker compose -p shl start postgres`"
+    }
+  ],
+  "timeline": [
+    {
+      "t": 1796820110.926,
+      "kind": "detected",
+      "state": "detected",
+      "msg": "data_service_down on postgres: postgres is exited"
+    },
+    {
+      "t": 1796820112.926,
+      "kind": "diagnosis",
+      "state": "detected",
+      "msg": "A stopped database might be stopped on purpose (maintenance, a restore in progress) or because its storage is in trouble. Restarting it, or promoting a read replica, can turn a short outage into data loss. The operator reports and steps back."
+    },
+    {
+      "t": 1796820112.926,
+      "kind": "state",
+      "state": "diagnosed",
+      "msg": "diagnosis data_service_down, runbook db-primary-down"
+    },
+    {
+      "t": 1796820114.927,
+      "kind": "state",
+      "state": "mitigating",
+      "msg": "attempt 1/1 of db-primary-down"
+    },
+    {
+      "t": 1796820114.927,
+      "kind": "action",
+      "state": "mitigating",
+      "msg": "The primary database is down. The operator does not act on data services. Suggested: `docker compose -p shl start postgres`",
+      "action": "flag",
+      "ok": true
+    },
+    {
+      "t": 1796820114.927,
+      "kind": "state",
+      "state": "escalated",
+      "msg": "runbook hands this to a human"
+    }
+  ],
+  "llm_summary": null
+}

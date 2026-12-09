@@ -1,0 +1,76 @@
+{
+  "id": "INC-20261209-005",
+  "key": "bad_release:api",
+  "diagnosis": "bad_release",
+  "target": "api",
+  "evidence": "release 1.1.0 never passed readiness (db=None, redis=None)",
+  "state": "resolved",
+  "runbook": "bad-release",
+  "runbooks_tried": [
+    "bad-release"
+  ],
+  "attempt": 1,
+  "first_seen_at": 1796819942.407,
+  "opened_at": 1796819944.409,
+  "closed_at": 1796819958.411,
+  "time_to_recover_s": 16.0,
+  "slo_bad_s": 4.0,
+  "worst_probe_ms": 21.3,
+  "related": [],
+  "actions": [
+    {
+      "t": 1796819946.409,
+      "action": "rollback_release",
+      "service": "api",
+      "ok": true,
+      "detail": "rolled back 1.1.0 -> 1.0.0 and restarted"
+    }
+  ],
+  "timeline": [
+    {
+      "t": 1796819942.407,
+      "kind": "detected",
+      "state": "detected",
+      "msg": "bad_release on api: release 1.1.0 never passed readiness (db=None, redis=None)"
+    },
+    {
+      "t": 1796819944.409,
+      "kind": "diagnosis",
+      "state": "detected",
+      "msg": "The API is running but not ready, and its release has never passed readiness. The last release that did is known, so rolling back is a small, reversible step."
+    },
+    {
+      "t": 1796819944.409,
+      "kind": "state",
+      "state": "diagnosed",
+      "msg": "diagnosis bad_release, runbook bad-release"
+    },
+    {
+      "t": 1796819946.409,
+      "kind": "state",
+      "state": "mitigating",
+      "msg": "attempt 1/2 of bad-release"
+    },
+    {
+      "t": 1796819946.409,
+      "kind": "action",
+      "state": "mitigating",
+      "msg": "rolled back 1.1.0 -> 1.0.0 and restarted",
+      "action": "rollback_release",
+      "ok": true
+    },
+    {
+      "t": 1796819946.409,
+      "kind": "state",
+      "state": "verifying",
+      "msg": "verifying"
+    },
+    {
+      "t": 1796819958.411,
+      "kind": "state",
+      "state": "resolved",
+      "msg": "verified: cleared and SLO held for 8s"
+    }
+  ],
+  "llm_summary": null
+}

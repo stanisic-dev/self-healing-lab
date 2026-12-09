@@ -62,9 +62,7 @@ class Stack:
         )
 
     def compose(self, *args: str) -> str:
-        return subprocess.run(
-            [*COMPOSE, *args], check=True, capture_output=True, text=True
-        ).stdout
+        return subprocess.run([*COMPOSE, *args], check=True, capture_output=True, text=True).stdout
 
 
 @pytest.fixture(scope="session")

@@ -43,7 +43,9 @@ def test_fault_is_healed_within_slo(stack, fault, params, code, action) -> None:
     assert action in [a["action"] for a in inc["actions"]]
     # the readiness probe is green again and an order goes through
     assert stack.http.get(f"{stack.api}/readyz").status_code == 200
-    assert stack.http.post(f"{stack.api}/orders", json={"item": "after-" + fault}).status_code == 201
+    assert (
+        stack.http.post(f"{stack.api}/orders", json={"item": "after-" + fault}).status_code == 201
+    )
 
 
 def test_data_service_is_escalated_not_touched(stack) -> None:

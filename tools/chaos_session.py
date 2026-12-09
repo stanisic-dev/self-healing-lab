@@ -10,6 +10,7 @@ end the operator's /reports volume (postmortems, audit log, session.jsonl) is co
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import subprocess
@@ -63,10 +64,8 @@ def wait(pred, timeout: float) -> bool:
 def traffic(stop: threading.Event) -> None:
     with httpx.Client(timeout=2) as c:
         while not stop.is_set():
-            try:
+            with contextlib.suppress(httpx.HTTPError):
                 c.post(f"{API}/orders", json={"item": "demo"})
-            except httpx.HTTPError:
-                pass
             stop.wait(0.4)
 
 

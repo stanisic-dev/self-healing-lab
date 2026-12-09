@@ -124,7 +124,7 @@ tools/                            session recorder, replay builder, dashboard ge
 
 ## Tests
 
-- `make verify`: ruff, ruff format, mypy `--strict`, TESTS_COUNT unit tests with a coverage gate (85 %, currently COVERAGE).
+- `make verify`: ruff, ruff format, mypy `--strict`, 94 unit tests with a coverage gate (85 %, currently 98 %).
   Every engine path runs on a fake platform and a fake clock: retries with growing back-off,
   fallbacks, dry-run, the hourly limit, a refused data-service action, a held escalation.
 - `make integration`: brings the compose stack up, kills the worker, ships a bad release, locks

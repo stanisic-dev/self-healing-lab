@@ -5,11 +5,15 @@ module.exports = defineConfig({
   testDir: ".",
   timeout: 30000,
   webServer: {
-    command: "npx http-server .. -p 4173 -s",
-    port: 4173,
+    command: "npx http-server .. -a 127.0.0.1 -p 4173 -s -c-1",
+    url: "http://127.0.0.1:4173",
     reuseExistingServer: true,
   },
-  use: { baseURL: "http://127.0.0.1:4173" },
+  use: {
+    baseURL: "http://127.0.0.1:4173",
+    // Locally you can point at an installed Chrome instead of downloading one.
+    launchOptions: process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {},
+  },
   projects: [
     { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
     { name: "tablet", use: { viewport: { width: 768, height: 1024 } } },

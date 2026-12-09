@@ -73,7 +73,7 @@ class Engine:
                 inc.slo_bad_s += self._dt(inc, now)
                 if snap.ready_ms is not None:
                     inc.worst_ms = max(inc.worst_ms or 0.0, round(snap.ready_ms, 1))
-            inc._last_t = now  # type: ignore[attr-defined]
+            inc.last_tick = now
             self._advance(inc, snap, present, slo_ok)
             if not inc.open:
                 del self.open[inc.key]
@@ -86,8 +86,7 @@ class Engine:
 
     @staticmethod
     def _dt(inc: Incident, now: float) -> float:
-        last = getattr(inc, "_last_t", None)
-        return 0.0 if last is None else max(0.0, now - last)
+        return 0.0 if inc.last_tick is None else max(0.0, now - inc.last_tick)
 
     def _owner_for(self, f: Finding) -> Incident | None:
         """While an incident is changing a service, new symptoms on that service belong to it

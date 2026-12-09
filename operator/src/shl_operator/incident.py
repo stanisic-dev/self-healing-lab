@@ -32,6 +32,7 @@ class Incident:
     slo_bad_s: float = 0.0
     worst_ms: float | None = None
     llm_summary: str | None = None
+    last_tick: float | None = None
 
     @property
     def key(self) -> str:

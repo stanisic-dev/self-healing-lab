@@ -40,6 +40,10 @@ class Engine:
     last_findings: list[Finding] = field(default_factory=list)
     _pending: dict[str, tuple[int, float]] = field(default_factory=dict)
     _ready_since: dict[str, float] = field(default_factory=dict)
+    # Keys whose incident was escalated or observed: a human owns them now, so the same
+    # finding must not open a fresh incident (and a fresh page) every tick. Released once
+    # the finding clears.
+    held: dict[str, str] = field(default_factory=dict)
     _seq: int = 0
 
     # ------------------------------------------------------------------ public
@@ -55,10 +59,17 @@ class Engine:
         for key in list(self._pending):
             if key not in present:
                 del self._pending[key]
+        for key in list(self.held):
+            if key not in present:
+                del self.held[key]
         for f in findings:
             n, first = self._pending.get(f.key, (0, now))
             self._pending[f.key] = (n + 1, first)
-            if n + 1 >= self.config.confirm_ticks and f.key not in self.open:
+            if (
+                n + 1 >= self.config.confirm_ticks
+                and f.key not in self.open
+                and f.key not in self.held
+            ):
                 owner = self._owner_for(f)
                 if owner is not None:
                     if f.key not in owner.related:
@@ -77,6 +88,8 @@ class Engine:
             self._advance(inc, snap, present, slo_ok)
             if not inc.open:
                 del self.open[inc.key]
+                if inc.state is not State.RESOLVED and inc.key in present:
+                    self.held[inc.key] = inc.id
                 self.closed.append(inc)
                 for hook in self.on_close:
                     hook(inc)

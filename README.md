@@ -1,13 +1,30 @@
+<!-- self-healing-lab · README styled per stanisic-dev README-STYLE.md -->
+<p align="center">
+  <a href="https://stanisic-dev.github.io/self-healing-lab/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/banner-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/media/banner-light.png">
+      <img alt="self-healing-lab — Services break. An operator heals them." src="docs/media/banner-dark.png" width="100%">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/stanisic-dev/self-healing-lab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/stanisic-dev/self-healing-lab/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
+  <a href="https://github.com/stanisic-dev/self-healing-lab/releases"><img alt="Release" src="https://img.shields.io/github/v/release/stanisic-dev/self-healing-lab?style=flat-square&color=ff8a3d"></a>
+  <a href="https://github.com/stanisic-dev/self-healing-lab"><img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square&logo=python&logoColor=white"></a>
+  <a href="https://stanisic-dev.github.io/self-healing-lab/"><img alt="Live demo" src="https://img.shields.io/badge/demo-live-ff5a1f?style=flat-square&logo=googlechrome&logoColor=white"></a>
+  <a href="https://github.com/stanisic-dev/self-healing-lab"><img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-app-009688?style=flat-square"></a>
+  <a href="https://github.com/stanisic-dev/self-healing-lab"><img alt="Postgres" src="https://img.shields.io/badge/Postgres-16-336791?style=flat-square"></a>
+  <a href="https://github.com/stanisic-dev/self-healing-lab"><img alt="Redis" src="https://img.shields.io/badge/Redis-7-DC382D?style=flat-square"></a>
+  <a href="https://github.com/stanisic-dev/self-healing-lab"><img alt="Prometheus" src="https://img.shields.io/badge/Prometheus-metrics-E6522C?style=flat-square"></a>
+  <a href="https://github.com/stanisic-dev/self-healing-lab"><img alt="Grafana" src="https://img.shields.io/badge/Grafana-dashboard-F46800?style=flat-square"></a>
+</p>
+
 # self-healing-lab
 
-[![CI](https://github.com/stanisic-dev/self-healing-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/stanisic-dev/self-healing-lab/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-3776AB)
-![FastAPI](https://img.shields.io/badge/FastAPI-app-009688)
-![Postgres](https://img.shields.io/badge/Postgres-16-336791)
-![Redis](https://img.shields.io/badge/Redis-7-DC382D)
-![Prometheus](https://img.shields.io/badge/Prometheus-metrics-E6522C)
-![Grafana](https://img.shields.io/badge/Grafana-dashboard-F46800)
-![License](https://img.shields.io/badge/license-MIT-green)
+**Services break. An operator heals them.**
 
 A runnable SRE lab. One `docker compose up` gives you a small shop (API, worker, web, Postgres,
 Redis), Prometheus and Grafana, a **chaos** service that breaks things on purpose, and an
@@ -18,6 +35,10 @@ postmortem.
 injected into a running stack, one after another, nobody touching it except the operator.
 
 https://github.com/stanisic-dev/self-healing-lab/raw/main/docs/media/hero.mp4
+
+<p align="center">
+  <a href="https://stanisic-dev.github.io/self-healing-lab/"><img alt="Open the live demo" src="https://img.shields.io/badge/%E2%96%B6%20%20Live%20demo-stanisic--dev.github.io%2Fself--healing--lab-ff5a1f?style=for-the-badge"></a>
+</p>
 
 ![Replay page](docs/media/replay.png)
 
@@ -133,6 +154,13 @@ tools/                            session recorder, replay builder, dashboard ge
   it on every push.
 - `site/e2e`: Playwright checks for the replay page at 1440, 768 and 390 px.
 
+## Tech stack
+
+- Python 3.11–3.13, FastAPI
+- Postgres 16, Redis 7, Docker Compose
+- Prometheus metrics + Grafana dashboard
+- pytest, GitHub Actions, GitHub Pages replay
+
 ## Limits
 
 - It is a lab: the Docker socket is mounted into the operator and chaos containers, which is
@@ -143,6 +171,17 @@ tools/                            session recorder, replay builder, dashboard ge
 - Detection is thresholds plus a cause table. That covers the faults here; it is not anomaly
   detection.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests are welcome. Please keep changes small and run the tests before opening a PR; a bug report with a failing input is the most useful thing you can send me.
+
 ## Licence
 
 MIT © Stanišić (stanisic-dev)
+
+---
+
+<p align="center">
+  <a href="https://github.com/stanisic-dev"><img alt="stanisic-dev" src="docs/media/banner-mark.svg" width="28" height="28"></a><br>
+  <sub>Part of the <a href="https://github.com/stanisic-dev"><b>stanisic-dev</b></a> portfolio · built by Stanišić in Belgrade · <a href="mailto:stanisic.dev@gmail.com">stanisic.dev@gmail.com</a></sub>
+</p>
